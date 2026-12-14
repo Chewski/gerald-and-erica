@@ -18,13 +18,41 @@ body.playing #viewer{height:calc(100% - 248px)}
  body.playing #viewer{height:100%;width:calc(100% - clamp(250px,32vw,380px))}
 }
 [hidden]{display:none!important}
+#sound{background:#f5dfb9;color:#20382c;font-weight:bold}header{padding:0 4px}header button{font-size:16px;padding:8px}
 </style>
 <main><h1>Gerald &amp; Erica Jane</h1><p>Please open the complete personal link from your invitation to view the wedding details and RSVP.</p></main>
-<aside hidden><header><em>♫ Mahika</em><button id="stop">Close music</button></header></aside>
+<aside hidden><header><button id="sound" disabled>♫ Play music</button><button id="stop">Close</button></header></aside>
 <button id="restore" hidden>♫ Music</button>
 <script>
 const panel=document.querySelector('aside'),restore=document.querySelector('#restore')
+const sound=document.querySelector('#sound')
+let yt,apiReady=false
+function updateButton(){
+ if(!yt?.getPlayerState)return
+ sound.disabled=false
+ sound.textContent=yt.getPlayerState()===1?(yt.isMuted()||yt.getVolume()===0?'♫ Unmute':'Ⅱ Pause music'):'♫ Play music'
+}
+function toggleSound(){
+ if(yt.getPlayerState()===1&&!yt.isMuted()&&yt.getVolume()>0){yt.pauseVideo();return}
+ yt.unMute()
+ if(!yt.getVolume())yt.setVolume(75)
+ yt.playVideo()
+ setTimeout(updateButton,400)
+}
+function connect(){
+ if(!apiReady||!panel.querySelector('iframe')||yt)return
+ yt=new YT.Player('track',{events:{
+  onReady:updateButton,onStateChange:updateButton,onAutoplayBlocked:updateButton,
+  onError:()=>{sound.disabled=false;sound.textContent='Open song ↗';sound.onclick=()=>window.open('https://www.youtube.com/watch?v=9tLglpFAyIg&t=16s','_blank','noopener,noreferrer')}
+ }})
+}
+window.onYouTubeIframeAPIReady=()=>{apiReady=true;connect()}
 function closeMusic(){
+ yt?.destroy()
+ yt=null
+ sound.onclick=toggleSound
+ sound.disabled=true
+ sound.textContent='♫ Play music'
  panel.querySelector('iframe')?.remove()
  panel.hidden=true
  document.body.classList.remove('playing')
@@ -35,11 +63,13 @@ function music(){
  panel.hidden=false
  document.body.classList.add('playing')
  const player=document.createElement('iframe')
+ player.id='track'
  player.title='Mahika by Adie and Janine Berdin'
  player.allow='autoplay; encrypted-media; fullscreen'
  player.referrerPolicy='strict-origin'
- player.src='https://www.youtube.com/embed/9tLglpFAyIg?start=16&autoplay=1&playsinline=1&controls=1&loop=1&playlist=9tLglpFAyIg'
+ player.src='https://www.youtube.com/embed/9tLglpFAyIg?start=16&autoplay=1&playsinline=1&controls=1&loop=1&playlist=9tLglpFAyIg&enablejsapi=1&origin=https%3A%2F%2Fchewski.github.io'
  panel.append(player)
+ connect()
 }
 document.querySelector('#stop').onclick=closeMusic
 restore.onclick=music
@@ -59,4 +89,4 @@ function openInvitation(){
 }
 openInvitation()
 window.onhashchange=openInvitation
-</script></html>
+</script><script async src="https://www.youtube.com/iframe_api"></script></html>
