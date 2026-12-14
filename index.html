@@ -1,18 +1,61 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin"><meta name="robots" content="noindex,nofollow">
 <title>Gerald &amp; Erica Jane | Wedding Invitation</title>
-<style>body{margin:0;background:#20382c;color:#faebcf;font:18px Georgia,serif;text-align:center}main{padding:25vh 8vw}h1{font-style:italic;font-weight:400}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#20382c}</style>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#20382c;color:#faebcf;font:17px Georgia,serif;text-align:center}
+main{padding:25vh 8vw}h1{font-style:italic;font-weight:400}
+#viewer{position:fixed;inset:0;width:100%;height:100%;border:0;background:#20382c}
+aside{position:fixed;bottom:0;right:0;width:100%;height:248px;background:#172920;border-top:1px solid #ac996f}
+aside iframe{display:block;margin:auto;border:0;width:min(100%,356px);height:200px}
+header{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 12px;max-width:380px;margin:auto}
+button{font:inherit;color:inherit;background:#20382c;border:1px solid #ac996f;padding:8px 12px;cursor:pointer}
+body.playing #viewer{height:calc(100% - 248px)}
+#restore{position:fixed;right:4px;top:3px;font-size:14px}
+@media(min-width:760px),(orientation:landscape) and (min-width:560px){
+ aside{width:clamp(250px,32vw,380px);height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 10px;border:0;border-left:1px solid #ac996f}
+ aside iframe,header{margin:0 auto;width:100%}
+ body.playing #viewer{height:100%;width:calc(100% - clamp(250px,32vw,380px))}
+}
+[hidden]{display:none!important}
+</style>
 <main><h1>Gerald &amp; Erica Jane</h1><p>Please open the complete personal link from your invitation to view the wedding details and RSVP.</p></main>
+<aside hidden><header><em>♫ Mahika</em><button id="stop">Close music</button></header></aside>
+<button id="restore" hidden>♫ Music</button>
 <script>
+const panel=document.querySelector('aside'),restore=document.querySelector('#restore')
+function closeMusic(){
+ panel.querySelector('iframe')?.remove()
+ panel.hidden=true
+ document.body.classList.remove('playing')
+ restore.hidden=false
+}
+function music(){
+ restore.hidden=true
+ panel.hidden=false
+ document.body.classList.add('playing')
+ const player=document.createElement('iframe')
+ player.title='Mahika by Adie and Janine Berdin'
+ player.allow='autoplay; encrypted-media; fullscreen'
+ player.referrerPolicy='strict-origin'
+ player.src='https://www.youtube.com/embed/9tLglpFAyIg?start=16&autoplay=1&playsinline=1&controls=1&loop=1&playlist=9tLglpFAyIg'
+ panel.append(player)
+}
+document.querySelector('#stop').onclick=closeMusic
+restore.onclick=music
 function openInvitation(){
  const code=location.hash.slice(1)
- document.querySelector('iframe')?.remove()
+ document.querySelector('#viewer')?.remove()
+ closeMusic()
+ restore.hidden=true
  if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(code))return
  const frame=document.createElement('iframe')
+ frame.id='viewer'
  frame.title='Wedding invitation and RSVP'
  frame.referrerPolicy='no-referrer'
  frame.src='https://wedding-times-gej-290127.ingeniousmackerel16.chatgpt.site/g/'+code+'/'
- document.body.append(frame)
+ document.body.prepend(frame)
+ music()
 }
 openInvitation()
 window.onhashchange=openInvitation
